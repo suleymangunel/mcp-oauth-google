@@ -1,5 +1,5 @@
 <div class="sag">
-    <th><img alt="GitHub License" src="https://img.shields.io/github/license/suleymangunel/ePaperV2?style=plastic&label=License"></th>
+    <th><img alt="GitHub License" src="https://img.shields.io/github/license/suleymangunel/mcp-oauth-google?style=plastic&label=License"></th>
     <th><img alt="Static Badge" src="https://img.shields.io/badge/Language-Python-green?style=plastic"></th>
 </div>
 
@@ -21,9 +21,17 @@ A lightweight Python module that adds **Google Login** to [MCP (Model Context Pr
 
 ## Installation
 
+Requires **Python 3.10 or newer** (tested on 3.13).
+
 ```bash
-pip install mcp httpx python-jose[cryptography] uvicorn starlette
+git clone https://github.com/suleymangunel/mcp-oauth-google.git
+cd mcp-oauth-google
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
+
+> **Use `mcp` 1.x.** This code imports `mcp.server.fastmcp`, which `mcp` 2.x no longer has. `requirements.txt` therefore pins `mcp<2`. It was tested with `mcp` 1.30.0. If you install the packages by hand, use `pip install "mcp<2" httpx "python-jose[cryptography]" uvicorn starlette`.
 
 ## Setup
 
@@ -199,8 +207,11 @@ Client (Claude/ChatGPT)
 ## Project Structure
 
 ```
-├── mcp_oauth.py    # OAuth2 provider + JWKS validator module
-├── server.py       # Example MCP server
+├── mcp_oauth.py        # OAuth2 provider + JWKS validator module
+├── server.py           # Example MCP server
+├── requirements.txt    # Dependencies (mcp pinned below 2)
+├── .gitignore          # Keeps the token store and secrets out of git
+├── LICENSE
 └── README.md
 ```
 
@@ -209,7 +220,29 @@ Client (Claude/ChatGPT)
 - Google's public keys are fetched from the JWKS endpoint and cached for 1 hour
 - Token signature, audience, issuer, and expiry are cryptographically verified
 - Access can be restricted to specific Google accounts via `allowed_emails`
-- The token store file (`.oauth_store.json`) contains sensitive data — add it to `.gitignore`
+- The token store file (`.oauth_store.json`) contains sensitive data. It is already listed in `.gitignore`.
+- Keep `GOOGLE_CLIENT_SECRET` out of git. Better, read it from an environment variable instead of writing it into `server.py`.
+
+## Limitations
+
+This module is a compact reference implementation, good for development and personal servers. Know these limits before you rely on it for anything sensitive:
+
+- **Tokens are stored in plain text.** Access tokens, refresh tokens and registered clients are written to `.oauth_store.json` as JSON with default file permissions.
+- **Some state lives in memory only.** Authorization codes and pending logins are lost when the server restarts, and pending logins are never expired.
+- **`allowed_emails` is checked at login only.** Removing an address does not revoke tokens that were already issued to it. Delete the token store, or revoke the tokens, to cut access.
+- **Email matching is case-sensitive** and compares the address exactly as Google returns it.
+- **One process only.** The token store has no file locking.
+- **No automated tests** are included.
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|---|---|
+| `ModuleNotFoundError: No module named 'mcp.server.fastmcp'` | `mcp` 2.x is installed. Run `pip install "mcp<2"` or `pip install -r requirements.txt`. |
+| Google shows `redirect_uri_mismatch` | The redirect URI in Google Cloud Console is not exactly `https://<BASE_URL>/auth/callback`. Quick-tunnel URLs change on every restart. |
+| `Auth error: User (...) is not in the allowed list.` | The signed-in Google account is not in `ALLOWED_EMAILS`. |
+| `Auth error: Invalid or expired state` | The login was started before the server restarted, or the page was opened twice. Start the connection again. |
+| Google says the app is blocked or unverified | The consent screen is in "Testing" mode and your account is not listed under Test users. |
 
 ## License
 

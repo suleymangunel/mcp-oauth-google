@@ -1,0 +1,11 @@
+# Token store: contains access and refresh tokens and registered clients
+.oauth_store.json
+
+# Local secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

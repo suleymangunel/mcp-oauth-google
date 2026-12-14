@@ -1,0 +1,7 @@
+# mcp 2.x renamed FastMCP and changed its APIs; this code targets mcp 1.x
+# (tested with mcp 1.30.0, Python 3.13).
+mcp<2
+httpx
+python-jose[cryptography]
+uvicorn
+starlette

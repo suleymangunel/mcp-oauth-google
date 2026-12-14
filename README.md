@@ -85,10 +85,10 @@ cloudflared tunnel --url http://localhost:3000
 You'll see output like:
 
 ```
-+----------------------------+
-| Your quick tunnel is ready! |
++---------------------------------------------+
+| Your quick tunnel is ready!                 |
 | https://random-words-here.trycloudflare.com |
-+----------------------------+
++---------------------------------------------+
 ```
 
 Copy this URL — this is your `BASE_URL`.
